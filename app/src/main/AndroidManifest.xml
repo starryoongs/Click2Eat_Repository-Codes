@@ -56,12 +56,12 @@
 
         <!-- All Carts -->
         <activity
-            android:name=".CartActivity"
+            android:name=".cart.CartActivity"
             android:exported="false" />
 
         <!-- Restaurant Cart Details -->
         <activity
-            android:name=".RestaurantCartActivity"
+            android:name=".cart.RestaurantCartActivity"
             android:exported="false" />
 
         <!-- Checkout -->

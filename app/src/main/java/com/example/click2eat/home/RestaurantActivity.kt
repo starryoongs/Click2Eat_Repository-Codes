@@ -10,7 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.click2eat.CartActivity
+import com.example.click2eat.cart.CartActivity
 import com.example.click2eat.R
 import com.example.click2eat.auth.ProfileActivity
 import com.example.click2eat.auth.SessionManager
