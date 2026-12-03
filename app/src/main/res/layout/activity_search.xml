@@ -107,7 +107,7 @@
             <!-- Restaurant results -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvRestaurantResults"
-                android:layout_width="352dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
                 android:layout_marginTop="20dp"
@@ -116,7 +116,7 @@
             <!-- Menu results -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvMenuResults"
-                android:layout_width="352dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="10dp"
                 android:layout_marginTop="10dp"

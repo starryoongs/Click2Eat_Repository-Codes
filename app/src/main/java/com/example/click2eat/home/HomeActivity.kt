@@ -24,6 +24,15 @@ import com.example.click2eat.orders.OrderHistoryActivity
 import com.example.click2eat.orders.OrderRepository
 import java.io.File
 import java.util.concurrent.Executors
+import android.Manifest
+import android.os.Build
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.click2eat.utils.NotificationHelper
+import android.widget.PopupMenu
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 
 class HomeActivity : AppCompatActivity() {
 
@@ -47,10 +56,30 @@ class HomeActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_home)
 
+        findViewById<View>(R.id.btnMenu).setOnClickListener { view ->
+            showNavigationMenu(view)
+        }
+
         findViewById<View>(R.id.btnSeeRecentOrders).setOnClickListener {
             startActivity(
                 Intent(this, OrderHistoryActivity::class.java)
             )
+        }
+
+        NotificationHelper.createNotificationChannel(this)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+
+                notificationPermissionLauncher.launch(
+                    Manifest.permission.POST_NOTIFICATIONS
+                )
+            }
         }
 
         restaurantRepository = RestaurantRepository(this)
@@ -317,4 +346,95 @@ class HomeActivity : AppCompatActivity() {
         executor.shutdown()
         super.onDestroy()
     }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            if (granted) {
+                NotificationHelper.createNotificationChannel(this)
+            }
+        }
+
+
+    private fun showNavigationMenu(anchor: View) {
+
+        val popup = PopupMenu(this, anchor)
+
+        popup.menuInflater.inflate(
+            R.menu.main_menu,
+            popup.menu
+        )
+
+        popup.setOnMenuItemClickListener { item ->
+
+            when (item.itemId) {
+
+                R.id.menuProfile -> {
+
+                    startActivity(
+                        Intent(this, ProfileActivity::class.java)
+                    )
+
+                    true
+                }
+
+                R.id.menuLogout -> {
+
+                    confirmLogout()
+
+                    true
+                }
+
+                else -> false
+            }
+        }
+
+        popup.show()
+    }
+
+
+    private fun confirmLogout() {
+
+        AlertDialog.Builder(this)
+
+            .setTitle("Log out?")
+
+            .setMessage(
+                "Are you sure you want to log out of your account?"
+            )
+
+            .setNegativeButton("Cancel", null)
+
+            .setPositiveButton("Logout") { _, _ ->
+
+                // Clear the current login session
+                SessionManager(this).logout()
+
+                Toast.makeText(
+                    this,
+                    "Logged out successfully.",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                // Redirect to Login screen
+                val intent = Intent(
+                    this,
+                    LoginActivity::class.java
+                ).apply {
+
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+
+                startActivity(intent)
+
+                finish()
+            }
+
+            .show()
+    }
+
+
 }

@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/click_profile_bg"
     android:fillViewport="true"
-    android:background="@color/click_profile_bg">
+    android:clipToPadding="false"
+    android:scrollbars="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="50dp"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="32dp">
 
         <!-- White Profile Card -->
         <LinearLayout
@@ -202,12 +207,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_outline_button"
+                android:backgroundTint="@null"
                 android:text="Back to Home"
                 android:textAllCaps="false"
-                android:textColor="#F47FBE"
+                android:textColor="@color/click_pink"
                 android:textSize="14sp"
-                android:stateListAnimator="@null"/>
+                android:stateListAnimator="@null" />
 
 
         </LinearLayout>

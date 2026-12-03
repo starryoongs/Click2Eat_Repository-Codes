@@ -1,13 +1,93 @@
+
 package com.example.click2eat.database
 
 import android.content.Context
+import android.database.Cursor
 import com.example.click2eat.models.Restaurant
 
 class RestaurantRepository(context: Context) {
 
-    private val helper = DatabaseHelper(context.applicationContext)
+    private val helper =
+        DatabaseHelper(context.applicationContext)
+
+    // GET ALL RESTAURANTS
 
     fun getAllRestaurants(): List<Restaurant> {
+        return queryRestaurants(null, null)
+    }
+
+    // GET RESTAURANT BY ID
+
+    fun getRestaurantById(id: Long): Restaurant? {
+        return queryRestaurants(
+            "id = ?",
+            arrayOf(id.toString())
+        ).firstOrNull()
+    }
+
+    // SEARCH RESTAURANTS
+
+    fun searchRestaurants(keyword: String): List<Restaurant> {
+
+        if (keyword.isBlank()) {
+            return getAllRestaurants()
+        }
+
+        val searchKeyword =
+            "%${keyword.trim().lowercase()}%"
+
+        return queryRestaurants(
+            """
+            LOWER(name) LIKE ?
+            OR LOWER(COALESCE(description, '')) LIKE ?
+            OR LOWER(COALESCE(category, '')) LIKE ?
+            """.trimIndent(),
+
+            arrayOf(
+                searchKeyword,
+                searchKeyword,
+                searchKeyword
+            )
+        )
+    }
+
+    // FILTER RESTAURANTS BY CATEGORY
+
+    fun getRestaurantsByCategory(
+        category: String
+    ): List<Restaurant> {
+
+        if (category.isBlank() ||
+            category.equals("All", ignoreCase = true)
+        ) {
+            return getAllRestaurants()
+        }
+
+        val selectedCategory = category
+            .trim()
+            .lowercase()
+            .replace(" ", "")
+
+        return queryRestaurants(
+            """
+            (
+                ',' ||
+                REPLACE(LOWER(category), ' ', '') ||
+                ','
+            ) LIKE ?
+            """.trimIndent(),
+
+            arrayOf("%,$selectedCategory,%")
+        )
+    }
+
+    // REUSABLE DATABASE QUERY
+
+    private fun queryRestaurants(
+        selection: String?,
+        selectionArgs: Array<String>?
+    ): List<Restaurant> {
+
         val restaurants = mutableListOf<Restaurant>()
 
         helper.readableDatabase.query(
@@ -20,8 +100,8 @@ class RestaurantRepository(context: Context) {
                 "delivery_time",
                 "category"
             ),
-            null,
-            null,
+            selection,
+            selectionArgs,
             null,
             null,
             "name ASC"
@@ -29,26 +109,7 @@ class RestaurantRepository(context: Context) {
 
             while (cursor.moveToNext()) {
                 restaurants.add(
-                    Restaurant(
-                        id = cursor.getLong(
-                            cursor.getColumnIndexOrThrow("id")
-                        ),
-                        name = cursor.getString(
-                            cursor.getColumnIndexOrThrow("name")
-                        ),
-                        description = cursor.getString(
-                            cursor.getColumnIndexOrThrow("description")
-                        ),
-                        image = cursor.getString(
-                            cursor.getColumnIndexOrThrow("image")
-                        ),
-                        deliveryTime = cursor.getString(
-                            cursor.getColumnIndexOrThrow("delivery_time")
-                        ),
-                        category = cursor.getString(
-                            cursor.getColumnIndexOrThrow("category")
-                        )
-                    )
+                    cursorToRestaurant(cursor)
                 )
             }
         }
@@ -56,93 +117,36 @@ class RestaurantRepository(context: Context) {
         return restaurants
     }
 
-    fun getRestaurantById(id: Long): Restaurant? {
-        helper.readableDatabase.query(
-            "restaurants",
-            arrayOf(
-                "id",
-                "name",
-                "description",
-                "image",
-                "delivery_time",
-                "category"
+    // CONVERT CURSOR TO RESTAURANT MODEL
+
+    private fun cursorToRestaurant(
+        cursor: Cursor
+    ): Restaurant {
+
+        return Restaurant(
+            id = cursor.getLong(
+                cursor.getColumnIndexOrThrow("id")
             ),
-            "id = ?",
-            arrayOf(id.toString()),
-            null,
-            null,
-            null
-        ).use { cursor ->
 
-            if (cursor.moveToFirst()) {
-                return Restaurant(
-                    id = cursor.getLong(
-                        cursor.getColumnIndexOrThrow("id")
-                    ),
-                    name = cursor.getString(
-                        cursor.getColumnIndexOrThrow("name")
-                    ),
-                    description = cursor.getString(
-                        cursor.getColumnIndexOrThrow("description")
-                    ),
-                    image = cursor.getString(
-                        cursor.getColumnIndexOrThrow("image")
-                    ),
-                    deliveryTime = cursor.getString(
-                        cursor.getColumnIndexOrThrow("delivery_time")
-                    ),
-                    category = cursor.getString(
-                        cursor.getColumnIndexOrThrow("category")
-                    )
-                )
-            }
-        }
+            name = cursor.getString(
+                cursor.getColumnIndexOrThrow("name")
+            ),
 
-        return null
-    }
+            description = cursor.getString(
+                cursor.getColumnIndexOrThrow("description")
+            ) ?: "",
 
-    fun searchRestaurants(keyword: String): List<Restaurant> {
-        val restaurants = mutableListOf<Restaurant>()
-        val searchKeyword = "%${keyword.trim().lowercase()}%"
+            image = cursor.getString(
+                cursor.getColumnIndexOrThrow("image")
+            ) ?: "",
 
-        helper.readableDatabase.rawQuery(
-            """
-            SELECT id, name, description, image, delivery_time, category
-            FROM restaurants
-            WHERE LOWER(name) LIKE ?
-               OR LOWER(COALESCE(description, '')) LIKE ?
-               OR LOWER(COALESCE(category, '')) LIKE ?
-            ORDER BY name ASC
-            """.trimIndent(),
-            arrayOf(searchKeyword, searchKeyword, searchKeyword)
-        ).use { cursor ->
+            deliveryTime = cursor.getString(
+                cursor.getColumnIndexOrThrow("delivery_time")
+            ) ?: "",
 
-            while (cursor.moveToNext()) {
-                restaurants.add(
-                    Restaurant(
-                        id = cursor.getLong(
-                            cursor.getColumnIndexOrThrow("id")
-                        ),
-                        name = cursor.getString(
-                            cursor.getColumnIndexOrThrow("name")
-                        ),
-                        description = cursor.getString(
-                            cursor.getColumnIndexOrThrow("description")
-                        ),
-                        image = cursor.getString(
-                            cursor.getColumnIndexOrThrow("image")
-                        ),
-                        deliveryTime = cursor.getString(
-                            cursor.getColumnIndexOrThrow("delivery_time")
-                        ),
-                        category = cursor.getString(
-                            cursor.getColumnIndexOrThrow("category")
-                        )
-                    )
-                )
-            }
-        }
-
-        return restaurants
+            category = cursor.getString(
+                cursor.getColumnIndexOrThrow("category")
+            ) ?: ""
+        )
     }
 }

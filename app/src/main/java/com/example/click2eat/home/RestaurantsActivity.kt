@@ -1,20 +1,23 @@
+
 package com.example.click2eat.home
 
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.EditText
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.click2eat.cart.CartActivity
 import com.example.click2eat.R
+import com.example.click2eat.auth.LoginActivity
 import com.example.click2eat.auth.ProfileActivity
 import com.example.click2eat.auth.SessionManager
+import com.example.click2eat.cart.CartActivity
 import com.example.click2eat.database.DatabaseSeeder
 import com.example.click2eat.database.MenuRepository
 import com.example.click2eat.database.RestaurantRepository
@@ -22,6 +25,7 @@ import com.example.click2eat.database.UserRepository
 import com.example.click2eat.orders.OrderHistoryActivity
 import java.io.File
 import java.util.concurrent.Executors
+import androidx.recyclerview.widget.LinearLayoutManager
 
 class RestaurantsActivity : AppCompatActivity() {
 
@@ -29,59 +33,114 @@ class RestaurantsActivity : AppCompatActivity() {
         const val EXTRA_CATEGORY = "category"
     }
 
-    private val executor = Executors.newSingleThreadExecutor()
+    private val executor =
+        Executors.newSingleThreadExecutor()
 
     private lateinit var repository: RestaurantRepository
     private lateinit var adapter: RestaurantAdapter
     private lateinit var categoryAdapter: CategoryAdapter
+    private lateinit var session: SessionManager
+    private lateinit var search: EditText
+
+    private var selectedCategory = ""
+    private var latestRequestId = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        session = SessionManager(this)
+
+        if (!session.isLoggedIn()) {
+            goToLogin()
+            return
+        }
+
         setContentView(R.layout.activity_restaurants)
 
-        // Profile
-        findViewById<ImageView>(R.id.ivProfile).setOnClickListener {
-            startActivity(
-                Intent(this, ProfileActivity::class.java)
-            )
-        }
-
-        // Home
-        findViewById<ImageButton>(R.id.btnHome).setOnClickListener {
-            startActivity(
-                Intent(this, HomeActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                            Intent.FLAG_ACTIVITY_SINGLE_TOP
-                }
-            )
-            finish()
-        }
-
-        // Cart
-        findViewById<ImageButton>(R.id.btnCart).setOnClickListener {
-            startActivity(
-                Intent(this, CartActivity::class.java)
-            )
-        }
-
-        // Restaurants
-        findViewById<ImageButton>(R.id.btnRestaurants).setOnClickListener {
-            // Already on the Restaurants screen
-        }
-
-        // Order History
-        findViewById<View>(R.id.btnOrders).setOnClickListener {
-            startActivity(
-                Intent(this, OrderHistoryActivity::class.java)
-            )
-        }
-
-        // Restaurant Repository
         repository = RestaurantRepository(this)
 
-        // Restaurant Cards
+        search = findViewById(R.id.etSearch)
+
+        selectedCategory = intent
+            .getStringExtra(EXTRA_CATEGORY)
+            .orEmpty()
+            .trim()
+
+        // ==========================================
+        // PROFILE
+        // ==========================================
+
+        findViewById<ImageView>(R.id.ivProfile)
+            .setOnClickListener {
+
+                startActivity(
+                    Intent(this, ProfileActivity::class.java)
+                )
+            }
+
+        // ==========================================
+        // HOME
+        // ==========================================
+
+        findViewById<View>(R.id.btnHome)
+            .setOnClickListener {
+
+                startActivity(
+                    Intent(this, HomeActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                )
+
+                finish()
+            }
+
+        // ==========================================
+        // CART
+        // ==========================================
+
+        findViewById<View>(R.id.btnCart)
+            .setOnClickListener {
+
+                startActivity(
+                    Intent(this, CartActivity::class.java)
+                )
+            }
+
+        // ==========================================
+        // RESTAURANTS - RESET FILTER
+        // ==========================================
+
+        findViewById<View>(R.id.btnRestaurants)
+            .setOnClickListener {
+
+                selectedCategory = ""
+
+                intent.removeExtra(EXTRA_CATEGORY)
+
+                search.text.clear()
+
+                loadRestaurants()
+            }
+
+        // ==========================================
+        // ORDER HISTORY
+        // ==========================================
+
+        findViewById<View>(R.id.btnOrders)
+            .setOnClickListener {
+
+                startActivity(
+                    Intent(this, OrderHistoryActivity::class.java)
+                )
+            }
+
+        // ==========================================
+        // RESTAURANT ADAPTER
+        // ==========================================
+
         adapter = RestaurantAdapter { restaurant ->
+
             startActivity(
                 Intent(this, RestaurantActivity::class.java)
                     .putExtra(
@@ -91,123 +150,408 @@ class RestaurantsActivity : AppCompatActivity() {
             )
         }
 
-        // Categories
+        // ==========================================
+        // CATEGORY ADAPTER
+        // ==========================================
+
         categoryAdapter = CategoryAdapter { category ->
-            loadRestaurants(category.name.trim())
+
+            selectedCategory = category.name.trim()
+
+            // Clear previous search
+            search.text.clear()
+
+            // Filter by selected category
+            loadRestaurants(
+                category = selectedCategory
+            )
         }
 
-        findViewById<RecyclerView>(R.id.rvCategories).apply {
+        // ==========================================
+        // CATEGORY RECYCLERVIEW
+        // ==========================================
+
+        findViewById<RecyclerView>(
+            R.id.rvCategories
+        ).apply {
+
             layoutManager = GridLayoutManager(
                 this@RestaurantsActivity,
                 4
             )
+
             adapter = categoryAdapter
         }
 
-        // Restaurant List
+        // ==========================================
+        // RESTAURANT RECYCLERVIEW
+        // ==========================================
+
         findViewById<RecyclerView>(R.id.rvRestaurants).apply {
-            layoutManager = GridLayoutManager(
-                this@RestaurantsActivity,
-                1
+
+            layoutManager = LinearLayoutManager(
+                this@RestaurantsActivity
             )
+
             adapter = this@RestaurantsActivity.adapter
+
+            isNestedScrollingEnabled = false
+
+            setHasFixedSize(false)
         }
 
-        // Back Button
-        findViewById<View>(R.id.btnBack).setOnClickListener {
-            finish()
-        }
+        // ==========================================
+        // BACK BUTTON
+        // ==========================================
 
-        // Search
-        val search = findViewById<EditText>(R.id.etSearch)
+        findViewById<View>(R.id.btnBack)
+            .setOnClickListener {
+                finish()
+            }
+
+        // ==========================================
+        // SEARCH BUTTON
+        // ==========================================
+
+        findViewById<View>(R.id.btnSearch)
+            .setOnClickListener {
+                performSearch()
+            }
+
+        // ==========================================
+        // KEYBOARD SEARCH
+        // ==========================================
 
         search.setOnEditorActionListener { _, _, _ ->
-            loadRestaurants(search.text.toString().trim())
+
+            performSearch()
+
             true
         }
 
-        findViewById<View>(R.id.btnSearch).setOnClickListener {
-            loadRestaurants(search.text.toString().trim())
-        }
+        // ==========================================
+        // INITIALIZE DATA
+        // ==========================================
 
-        // Load Categories
+        initializeData()
+    }
+
+    // ==========================================
+    // INITIALIZE DATABASE AND CATEGORIES
+    // ==========================================
+
+    private fun initializeData() {
+
         executor.execute {
-            DatabaseSeeder.seed(this)
 
-            val categories = MenuRepository(this).getCategories()
+            try {
 
-            runOnUiThread {
-                categoryAdapter.submitList(categories)
+                DatabaseSeeder.seed(applicationContext)
+
+                val categories =
+                    MenuRepository(this).getCategories()
+
+                runOnUiThread {
+
+                    if (isFinishing || isDestroyed) {
+                        return@runOnUiThread
+                    }
+
+                    categoryAdapter.submitList(categories)
+                }
+
+            } catch (e: Exception) {
+
+                Log.e(
+                    "Click2EatRestaurants",
+                    "Database initialization failed",
+                    e
+                )
+
+                runOnUiThread {
+
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(
+                            this,
+                            "Unable to initialize restaurant data.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
             }
         }
 
-        // Load Restaurants
-        val selectedCategory =
-            intent.getStringExtra(EXTRA_CATEGORY).orEmpty()
-
-        loadRestaurants(selectedCategory)
+        // Load restaurants after database initialization
+        loadRestaurants(
+            category = selectedCategory
+        )
     }
+
+    // ==========================================
+    // PERFORM KEYWORD SEARCH
+    // ==========================================
+
+    private fun performSearch() {
+
+        val keyword = search.text
+            .toString()
+            .trim()
+
+        // Reset category when performing a search
+        selectedCategory = ""
+
+        intent.removeExtra(EXTRA_CATEGORY)
+
+        loadRestaurants(
+            keyword = keyword
+        )
+    }
+
+    // ==========================================
+    // LOAD AND FILTER RESTAURANTS
+    // ==========================================
+
+    private fun loadRestaurants(
+        category: String = "",
+        keyword: String = ""
+    ) {
+
+        val selected = category.trim()
+        val query = keyword.trim()
+
+        val requestId = ++latestRequestId
+
+        executor.execute {
+
+            try {
+
+                val restaurants = when {
+
+                    // FILTER BY CATEGORY
+                    selected.isNotEmpty() -> {
+
+                        repository.getRestaurantsByCategory(
+                            selected
+                        )
+                    }
+
+                    // SEARCH BY KEYWORD
+                    query.isNotEmpty() -> {
+
+                        repository.searchRestaurants(
+                            query
+                        )
+                    }
+
+                    // DISPLAY ALL RESTAURANTS
+                    else -> {
+
+                        repository.getAllRestaurants()
+                    }
+                }
+
+                Log.d(
+                    "Click2EatRestaurants",
+                    "Category: $selected"
+                )
+
+                Log.d(
+                    "Click2EatRestaurants",
+                    "Keyword: $query"
+                )
+
+                Log.d(
+                    "Click2EatRestaurants",
+                    "Restaurants found: ${restaurants.size}"
+                )
+
+                runOnUiThread {
+
+                    if (isFinishing || isDestroyed) {
+                        return@runOnUiThread
+                    }
+
+                    if (requestId != latestRequestId) {
+                        return@runOnUiThread
+                    }
+
+                    adapter.submitList(restaurants)
+                    Log.d(
+                        "Click2EatRestaurants",
+                        "Adapter item count: ${adapter.itemCount}"
+                    )
+
+                    val noRestaurants =
+                        findViewById<TextView>(
+                            R.id.tvNoRestaurants
+                        )
+
+                    noRestaurants.text = when {
+
+                        selected.isNotEmpty() ->
+                            "No restaurants found in $selected."
+
+                        query.isNotEmpty() ->
+                            "No restaurants found for \"$query\"."
+
+                        else ->
+                            "No restaurants found."
+                    }
+
+                    noRestaurants.visibility =
+                        if (restaurants.isEmpty()) {
+                            View.VISIBLE
+                        } else {
+                            View.GONE
+                        }
+                }
+
+            } catch (e: Exception) {
+
+                Log.e(
+                    "Click2EatRestaurants",
+                    "Unable to load restaurants",
+                    e
+                )
+
+                runOnUiThread {
+
+                    if (isFinishing || isDestroyed ||
+                        requestId != latestRequestId
+                    ) {
+                        return@runOnUiThread
+                    }
+
+                    Toast.makeText(
+                        this,
+                        "Unable to load restaurants.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
+    // ==========================================
+    // HANDLE NEW CATEGORY FROM HOME
+    // ==========================================
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+
+        setIntent(intent)
+
+        selectedCategory = intent
+            .getStringExtra(EXTRA_CATEGORY)
+            .orEmpty()
+            .trim()
+
+        if (::adapter.isInitialized) {
+
+            search.text.clear()
+
+            loadRestaurants(
+                category = selectedCategory
+            )
+        }
+    }
+
+    // ==========================================
+    // REFRESH PROFILE IMAGE
+    // ==========================================
 
     override fun onResume() {
         super.onResume()
-        loadProfileImage()
+
+        if (::session.isInitialized) {
+
+            if (!session.isLoggedIn()) {
+                goToLogin()
+                return
+            }
+
+            loadProfileImage()
+        }
     }
 
     private fun loadProfileImage() {
-        val userId = SessionManager(this).getUserId()
 
-        if (userId == -1L) return
+        val userId = session.getUserId()
+
+        if (userId <= 0L) return
 
         executor.execute {
-            val user = UserRepository(this).getUserById(userId)
 
-            val profileFile = user?.profilePicture
-                ?.takeIf { it.isNotBlank() }
-                ?.let { File(filesDir, it) }
+            try {
 
-            runOnUiThread {
-                val profileImage =
-                    findViewById<ImageView>(R.id.ivProfile)
+                val user =
+                    UserRepository(this).getUserById(userId)
 
-                if (profileFile != null && profileFile.exists()) {
-                    profileImage.setImageURI(Uri.fromFile(profileFile))
-                } else {
-                    profileImage.setImageResource(
-                        R.drawable.default_profile2
-                    )
+                val profileFile = user?.profilePicture
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { File(filesDir, it) }
+
+                runOnUiThread {
+
+                    if (isFinishing || isDestroyed) {
+                        return@runOnUiThread
+                    }
+
+                    val profileImage =
+                        findViewById<ImageView>(
+                            R.id.ivProfile
+                        )
+
+                    if (profileFile != null &&
+                        profileFile.exists()
+                    ) {
+
+                        profileImage.setImageURI(
+                            Uri.fromFile(profileFile)
+                        )
+
+                    } else {
+
+                        profileImage.setImageResource(
+                            R.drawable.default_profile2
+                        )
+                    }
                 }
+
+            } catch (e: Exception) {
+
+                Log.e(
+                    "Click2EatRestaurants",
+                    "Unable to load profile image",
+                    e
+                )
             }
         }
     }
 
-    private fun loadRestaurants(keyword: String) {
-        val query = keyword.trim()
+    // ==========================================
+    // REDIRECT TO LOGIN
+    // ==========================================
 
-        executor.execute {
-            DatabaseSeeder.seed(this)
+    private fun goToLogin() {
 
-            val restaurants =
-                if (query.isEmpty()) {
-                    repository.getAllRestaurants()
-                } else {
-                    repository.searchRestaurants(query)
-                }
+        val intent = Intent(
+            this,
+            LoginActivity::class.java
+        ).apply {
 
-            runOnUiThread {
-                adapter.submitList(restaurants)
-
-                findViewById<TextView>(R.id.tvNoRestaurants).visibility =
-                    if (restaurants.isEmpty()) {
-                        View.VISIBLE
-                    } else {
-                        View.GONE
-                    }
-            }
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
+
+        startActivity(intent)
+        finish()
     }
 
     override fun onDestroy() {
+
         executor.shutdown()
+
         super.onDestroy()
     }
 }

@@ -6,11 +6,12 @@
     android:background="#FDE1EB"
     android:orientation="vertical">
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -74,6 +75,7 @@
                     android:contentDescription="Search icon"
                     android:src="@drawable/search_icon" />
 
+
                 <EditText
                     android:id="@+id/etSearch"
                     android:layout_width="0dp"
@@ -81,10 +83,14 @@
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
                     android:hint="Search..."
+                    android:inputType="text"
+                    android:imeOptions="actionSearch"
                     android:paddingStart="12dp"
                     android:singleLine="true"
-                    android:inputType="text"
+                    android:textColor="@color/click_text"
+                    android:textColorHint="#888888"
                     android:textSize="16sp" />
+
 
             </LinearLayout>
 
@@ -113,11 +119,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
+                android:paddingBottom="16dp"
+                android:clipToPadding="false"
                 android:nestedScrollingEnabled="false" />
 
         </LinearLayout>
 
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- Bottom Navigation -->
     <LinearLayout

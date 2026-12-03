@@ -24,6 +24,7 @@ import com.example.click2eat.home.RestaurantsActivity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.click2eat.utils.OrderStatusUtils
 
 class OrderDetailsActivity : AppCompatActivity() {
 
@@ -123,8 +124,10 @@ class OrderDetailsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.orderDetailsHeading).text =
             "${order.restaurantName} • Order #${order.id}"
 
-        findViewById<TextView>(R.id.orderDetailsStatus).text =
-            "Status: ${order.status}"
+        OrderStatusUtils.applyStatus(
+            findViewById<TextView>(R.id.orderDetailsStatus),
+            order.status
+        )
 
         findViewById<TextView>(R.id.orderDetailsDate).text =
             "Ordered on: " + SimpleDateFormat(
@@ -215,6 +218,14 @@ class OrderDetailsActivity : AppCompatActivity() {
             .setPositiveButton("Cancel order") { _, _ ->
                 val changed =
                     repository.cancelPendingOrder(userId, orderId)
+
+                if (changed) {
+
+                    OrderStatusWorker.cancelNotifications(
+                        applicationContext,
+                        orderId
+                    )
+                }
 
                 Toast.makeText(
                     this,

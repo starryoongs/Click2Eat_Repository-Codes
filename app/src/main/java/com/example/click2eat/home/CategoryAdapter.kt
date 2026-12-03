@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.click2eat.R
 import com.example.click2eat.models.Category
+import android.util.Log
 
 class CategoryAdapter(
     private val onCategoryClick: (Category) -> Unit
@@ -81,6 +82,12 @@ class CategoryAdapter(
             )
 
             itemView.setOnClickListener {
+
+                Log.d(
+                    "Click2EatCategory",
+                    "Category clicked: ${category.name}"
+                )
+
                 onCategoryClick(category)
             }
         }
