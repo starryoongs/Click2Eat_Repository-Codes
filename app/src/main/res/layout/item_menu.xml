@@ -2,7 +2,8 @@
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="100dp"
+    android:layout_height="wrap_content"
+    android:minHeight="100dp"
     android:layout_marginBottom="12dp"
     android:background="@drawable/bg_profile_card"
     android:gravity="center_vertical"
@@ -12,6 +13,7 @@
     android:paddingEnd="12dp"
     android:paddingBottom="12dp">
 
+    <!-- Food Image -->
     <ImageView
         android:id="@+id/ivMenuItem"
         android:layout_width="80dp"
@@ -20,15 +22,17 @@
         android:scaleType="centerInside"
         android:src="@drawable/burger" />
 
+    <!-- Food Information -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:paddingStart="12dp"
         android:paddingEnd="8dp">
 
+        <!-- Food Name -->
         <TextView
             android:id="@+id/tvMenuName"
             android:layout_width="match_parent"
@@ -37,23 +41,26 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Food Description -->
         <TextView
             android:id="@+id/tvMenuDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:singleLine="false"
             android:layout_marginTop="8dp"
-            android:maxLines="2"
             android:textColor="#666666"
-            android:textSize="8sp" />
+            android:textSize="12sp" />
 
+        <!-- Availability -->
         <TextView
             android:id="@+id/tvAvailability"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
             android:textColor="@color/click_pink"
-            android:textSize="8sp" />
+            android:textSize="12sp" />
 
+        <!-- Food Price -->
         <TextView
             android:id="@+id/tvMenuPrice"
             android:layout_width="match_parent"
@@ -65,15 +72,51 @@
 
     </LinearLayout>
 
-    <ImageButton
-        android:id="@+id/btnAddToCart"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginTop="27dp"
-        android:background="@android:color/transparent"
-        android:contentDescription="Add to cart"
-        android:padding="0dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/add_button" />
+
+    <!-- Quantity Controls -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Minus Button -->
+        <ImageButton
+            android:id="@+id/btnDecrease"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Decrease quantity"
+            android:padding="5dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/minus_button"
+            android:visibility="gone" />
+
+        <!-- Quantity -->
+        <TextView
+            android:id="@+id/tvQuantity"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="22dp"
+            android:gravity="center"
+            android:text="0"
+            android:textColor="@color/click_text"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!-- Plus Button -->
+        <ImageButton
+            android:id="@+id/btnAddToCart"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Add to cart"
+            android:padding="0dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/add_button" />
+
+    </LinearLayout>
 
 </LinearLayout>

@@ -333,4 +333,155 @@ class CartRepository(context: Context) {
             false
         }
     }
+
+    // Retrieve quantity of food item
+    fun getItemQuantity(
+        userId: Int,
+        menuItemId: Int
+    ): Int {
+
+        val db = getDatabase()
+
+        db.query(
+            "cart_items",
+            arrayOf("quantity"),
+            "user_id = ? AND menu_item_id = ?",
+            arrayOf(
+                userId.toString(),
+                menuItemId.toString()
+            ),
+            null,
+            null,
+            null
+        ).use { cursor ->
+
+            if (cursor.moveToFirst()) {
+                return cursor.getInt(0)
+            }
+        }
+
+        return 0
+    }
+
+    // Retrieve saved quantities
+    fun getCartQuantities(userId: Int): Map<Long, Int> {
+
+        if (userId <= 0) return emptyMap()
+
+        val quantities = mutableMapOf<Long, Int>()
+
+        val db = getDatabase()
+
+        db.query(
+            "cart_items",
+            arrayOf("menu_item_id", "quantity"),
+            "user_id = ?",
+            arrayOf(userId.toString()),
+            null,
+            null,
+            null
+        ).use { cursor ->
+
+            while (cursor.moveToNext()) {
+
+                val menuItemId = cursor.getLong(0)
+                val quantity = cursor.getInt(1)
+
+                quantities[menuItemId] = quantity
+            }
+        }
+
+        return quantities
+    }
+
+    // Decrease food quantity
+    fun decreaseQuantity(
+        userId: Int,
+        menuItemId: Int
+    ): Boolean {
+
+        if (userId <= 0 || menuItemId <= 0) {
+            return false
+        }
+
+        val db = getDatabase()
+
+        db.beginTransaction()
+
+        try {
+
+            val args = arrayOf(
+                userId.toString(),
+                menuItemId.toString()
+            )
+
+            val currentQuantity = db.query(
+                "cart_items",
+                arrayOf("quantity"),
+                "user_id = ? AND menu_item_id = ?",
+                args,
+                null,
+                null,
+                null
+            ).use { cursor ->
+
+                if (cursor.moveToFirst()) {
+                    cursor.getInt(0)
+                } else {
+                    0
+                }
+            }
+
+            if (currentQuantity <= 0) {
+                return false
+            }
+
+            val affectedRows = if (currentQuantity == 1) {
+
+                // Remove item when quantity reaches zero
+                db.delete(
+                    "cart_items",
+                    "user_id = ? AND menu_item_id = ?",
+                    args
+                )
+
+            } else {
+
+                // Decrease quantity by one
+                val values = ContentValues().apply {
+                    put("quantity", currentQuantity - 1)
+                }
+
+                db.update(
+                    "cart_items",
+                    values,
+                    "user_id = ? AND menu_item_id = ?",
+                    args
+                )
+            }
+
+            if (affectedRows != 1) {
+                return false
+            }
+
+            db.setTransactionSuccessful()
+
+            return true
+
+        } catch (e: Exception) {
+
+            Log.e(
+                "CartRepository",
+                "Failed to decrease quantity",
+                e
+            )
+
+            return false
+
+        } finally {
+
+            db.endTransaction()
+        }
+    }
+
 }

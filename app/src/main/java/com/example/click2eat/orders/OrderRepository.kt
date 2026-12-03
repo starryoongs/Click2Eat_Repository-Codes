@@ -37,6 +37,7 @@ class OrderRepository(context: Context) {
                     val elapsed = (nowMillis - placedAt).coerceAtLeast(0L)
                     val target = when {
                         elapsed >= COMPLETED_AFTER_MS -> "Completed"
+                        elapsed >= DELIVERY_AFTER_MS -> "Out for Delivery"
                         elapsed >= PREPARING_AFTER_MS -> "Preparing"
                         else -> "Pending"
                     }
@@ -147,7 +148,9 @@ class OrderRepository(context: Context) {
 
     companion object {
         const val FILTER_ALL = "All"
-        const val PREPARING_AFTER_MS = 2 * 60 * 1000L
-        const val COMPLETED_AFTER_MS = 5 * 60 * 1000L
+
+        const val PREPARING_AFTER_MS = 30 * 1000L
+        const val DELIVERY_AFTER_MS = 60 * 1000L
+        const val COMPLETED_AFTER_MS = 90 * 1000L
     }
 }

@@ -1,4 +1,4 @@
-package com.example.click2eat
+package com.example.click2eat.cart
 
 import android.content.Intent
 import android.net.Uri
@@ -11,6 +11,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.click2eat.R
 import com.example.click2eat.adapters.RestaurantCartAdapter
 import com.example.click2eat.auth.ProfileActivity
 import com.example.click2eat.auth.SessionManager

@@ -12,6 +12,7 @@ import com.example.click2eat.database.DatabaseHelper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.click2eat.utils.OrderStatusUtils
 
 class OrderAdapter(
     private var orders: List<OrderRepository.OrderWithItems>,
@@ -73,7 +74,7 @@ class OrderAdapter(
             val order = entry.order
 
             restaurant.text = order.restaurantName
-            status.text = "Status: ${order.status}"
+            OrderStatusUtils.applyStatus(status, order.status)
 
             date.text = SimpleDateFormat(
                 "MMMM d, yyyy (h:mm a)",
@@ -82,7 +83,7 @@ class OrderAdapter(
 
             total.text = money(order.totalAmountCentavos)
 
-            items.text = entry.items.joinToString("   ") {
+            items.text = entry.items.joinToString("\n") {
                 "${it.foodName} ×${it.quantity}"
             }
 

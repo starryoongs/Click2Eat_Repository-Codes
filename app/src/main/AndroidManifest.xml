@@ -56,12 +56,12 @@
 
         <!-- All Carts -->
         <activity
-            android:name=".CartActivity"
+            android:name=".cart.CartActivity"
             android:exported="false" />
 
         <!-- Restaurant Cart Details -->
         <activity
-            android:name=".RestaurantCartActivity"
+            android:name=".cart.RestaurantCartActivity"
             android:exported="false" />
 
         <!-- Checkout -->
@@ -79,17 +79,9 @@
         <activity
             android:name=".orders.OrderDetailsActivity"
             android:exported="false" />
-
-        <!-- Order History -->
-        <activity
-            android:name=".orders.OrderHistoryActivity"
-            android:exported="false" />
-
-        <!-- Order Details -->
-        <activity
-            android:name=".orders.OrderDetailsActivity"
-            android:exported="false" />
-
     </application>
+
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS" />
 
 </manifest>

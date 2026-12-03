@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -50,6 +51,7 @@
                 tools:text="November 23, 2026" />
 
         </LinearLayout>
+
     </LinearLayout>
 
     <!-- Order Status -->
@@ -85,10 +87,12 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:maxLines="4"
+            android:singleLine="false"
+            android:lineSpacingExtra="3dp"
             android:textColor="#555555"
             android:textSize="14sp"
-            tools:text="Big Mac × 1" />
+            tools:text="Signature Chocolate ×1\nChocolate Dipped Doughnut ×1" />
+
     </LinearLayout>
 
     <!-- Total -->

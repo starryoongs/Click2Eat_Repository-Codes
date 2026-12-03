@@ -6,4 +6,9 @@
     <color name="click_text">#000000</color>
     <color name="click_white">#FFFFFF</color>
     <color name="click_gray">#F4F4F4</color>
+    <color name="status_pending">#E68A00</color>
+    <color name="status_preparing">#1976D2</color>
+    <color name="status_cancelled">#D32F2F</color>
+    <color name="status_completed">#2E7D32</color>
+    <color name="status_delivery">#8E44AD</color>
 </resources>

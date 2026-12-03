@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.click2eat.R
 import com.example.click2eat.auth.SessionManager
-import com.example.click2eat.CartActivity
+import com.example.click2eat.cart.CartActivity
 import com.example.click2eat.home.HomeActivity
 import com.example.click2eat.home.RestaurantsActivity
 import com.example.click2eat.auth.ProfileActivity
