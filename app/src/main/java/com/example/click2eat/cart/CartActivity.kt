@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.PopupMenu
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -34,6 +35,34 @@ class CartActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_cart)
+
+        findViewById<View>(R.id.btnMenu).setOnClickListener { view ->
+
+            PopupMenu(this@CartActivity, view).apply {
+                menu.add("My Profile")
+                menu.add("Logout")
+
+                setOnMenuItemClickListener { item ->
+                    when (item.title.toString()) {
+                        "My Profile" -> {
+                            startActivity(
+                                Intent(
+                                    this@CartActivity,
+                                    ProfileActivity::class.java
+                                )
+                            )
+                        }
+
+                        "Logout" -> {
+                            SessionManager(this@CartActivity).logout()
+                            finishAffinity()
+                        }
+                    }
+
+                    true
+                }
+            }.show()
+        }
 
         val sessionManager = SessionManager(this)
         val sessionUserId = sessionManager.getUserId()

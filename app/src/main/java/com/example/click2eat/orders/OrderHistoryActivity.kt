@@ -11,6 +11,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.PopupMenu
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -33,6 +34,34 @@ class OrderHistoryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_order_history)
+
+        findViewById<View>(R.id.btnMenu).setOnClickListener { view ->
+
+            PopupMenu(this@OrderHistoryActivity, view).apply {
+                menu.add("My Profile")
+                menu.add("Logout")
+
+                setOnMenuItemClickListener { item ->
+                    when (item.title.toString()) {
+                        "My Profile" -> {
+                            startActivity(
+                                Intent(
+                                    this@OrderHistoryActivity,
+                                    ProfileActivity::class.java
+                                )
+                            )
+                        }
+
+                        "Logout" -> {
+                            SessionManager(this@OrderHistoryActivity).logout()
+                            finishAffinity()
+                        }
+                    }
+
+                    true
+                }
+            }.show()
+        }
 
 
         findViewById<View>(R.id.ordersNavHome).setOnClickListener {
@@ -97,8 +126,6 @@ class OrderHistoryActivity : AppCompatActivity() {
                 renderOrders()
             }
         }
-
-        findViewById<View>(R.id.ordersBackButton).setOnClickListener { finish() }
     }
 
     override fun onResume() {

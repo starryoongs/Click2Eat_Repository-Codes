@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.PopupMenu
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -56,6 +57,35 @@ class RestaurantsActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_restaurants)
+
+        findViewById<View>(R.id.btnMenu).setOnClickListener { view ->
+
+            PopupMenu(this, view).apply {
+                menu.add("My Profile")
+                menu.add("Logout")
+
+                setOnMenuItemClickListener { item ->
+
+                    when (item.title.toString()) {
+                        "My Profile" -> {
+                            startActivity(
+                                Intent(
+                                    this@RestaurantsActivity,
+                                    ProfileActivity::class.java
+                                )
+                            )
+                        }
+
+                        "Logout" -> {
+                            SessionManager(this@RestaurantsActivity).logout()
+                            finishAffinity()
+                        }
+                    }
+
+                    true
+                }
+            }.show()
+        }
 
         repository = RestaurantRepository(this)
 
@@ -199,15 +229,6 @@ class RestaurantsActivity : AppCompatActivity() {
 
             setHasFixedSize(false)
         }
-
-        // ==========================================
-        // BACK BUTTON
-        // ==========================================
-
-        findViewById<View>(R.id.btnBack)
-            .setOnClickListener {
-                finish()
-            }
 
         // ==========================================
         // SEARCH BUTTON
