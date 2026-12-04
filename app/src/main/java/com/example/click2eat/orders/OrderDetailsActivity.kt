@@ -52,7 +52,20 @@ class OrderDetailsActivity : AppCompatActivity() {
         repository = OrderRepository(this)
 
         findViewById<View>(R.id.orderDetailsBackButton)
-            .setOnClickListener { finish() }
+            .setOnClickListener {
+                startActivity(
+                    Intent(
+                        this,
+                        OrderHistoryActivity::class.java
+                    ).apply {
+                        flags =
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                )
+
+                finish()
+            }
 
         findViewById<View>(R.id.orderDetailsMenu)
             .setOnClickListener { finish() }

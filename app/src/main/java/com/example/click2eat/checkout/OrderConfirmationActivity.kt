@@ -24,7 +24,7 @@ import java.util.Locale
 class OrderConfirmationActivity : AppCompatActivity() {
 
     companion object {
-        const val EXTRA_ORDER_ID = "ORDER_ID"
+        const val EXTRA_ORDER_ID = "com.example.click2eat.EXTRA_ORDER_ID"
         const val EXTRA_RESTAURANT_NAME = "RESTAURANT_NAME"
         const val EXTRA_TOTAL_CENTAVOS = "TOTAL_CENTAVOS"
     }

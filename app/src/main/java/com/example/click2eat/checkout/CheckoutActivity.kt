@@ -432,7 +432,7 @@ class CheckoutActivity : AppCompatActivity() {
 
                     putExtra(
                         OrderConfirmationActivity.EXTRA_ORDER_ID,
-                        result.orderId
+                        result.orderId.toLong()
                     )
 
                     putExtra(
