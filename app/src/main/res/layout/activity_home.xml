@@ -29,6 +29,7 @@
                     android:id="@+id/btnMenu"
                     android:layout_width="28dp"
                     android:layout_height="30dp"
+                    android:layout_marginLeft="9dp"
                     android:src="@drawable/three_line_icon"
                     android:contentDescription="Open menu"
                     android:clickable="true"
